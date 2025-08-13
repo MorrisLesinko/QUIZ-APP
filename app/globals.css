@@ -1,42 +1,102 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
+.quiz-app {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 20px;
+  border: 2px solid #4f46e5;
+  border-radius: 12px;
+  background-color: #f9fafb;
+  font-family: Arial, sans-serif;
   box-sizing: border-box;
-  padding: 0;
+}
+
+.quiz-header {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.quiz-title {
+  font-size: 2rem;
+  color: #4f46e5;
+  font-weight: 700;
   margin: 0;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+.quiz-questions h1,
+.quiz-questions p {
+  font-size: 1.25rem;
+  color: #1f2937;
+  margin-bottom: 15px;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.quiz-option {
+  background-color: white;
+  border: 2px solid #4f46e5;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: #4f46e5;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  text-align: left;
+}
+
+.quiz-option:hover,
+.quiz-option:focus {
+  background-color: #4f46e5;
+  color: white;
+  outline: none;
+}
+
+.quiz-option.correct {
+  background-color: #16a34a;
+  color: white;
+  border-color: #16a34a;
+}
+
+.quiz-option.wrong {
+  background-color: #dc2626;
+  color: white;
+  border-color: #dc2626;
+}
+
+.quiz-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.quiz-footer p {
+  font-weight: 600;
+  color: #4b5563;
+  margin: 0;
+}
+
+.quiz-button {
+  background-color: #4f46e5;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.quiz-button:hover,
+.quiz-button:focus {
+  background-color: #4338ca;
+  outline: none;
+}
+
+.quiz-button:disabled {
+  background-color: #a5b4fc;
+  cursor: not-allowed;
 }

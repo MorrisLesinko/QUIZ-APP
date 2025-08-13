@@ -1,95 +1,124 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import quizQuestions from "@/questions";
 import styles from "./page.module.css";
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState(Array(quizQuestions.length).fill("")); // track selections
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [quizFinished, setQuizFinished] = useState(false);
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+  const currentQuestion = quizQuestions[currentIndex];
+
+  const handleOptionClick = (option) => {
+    const newAnswers = [...answers];
+    newAnswers[currentIndex] = option;
+    setAnswers(newAnswers);
+    setShowFeedback(true);
+  };
+
+  const handleNext = () => {
+    if (!answers[currentIndex]) {
+      alert("Please select an answer before proceeding!");
+      return;
+    }
+
+    setShowFeedback(false);
+
+    if (currentIndex < quizQuestions.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+    } else {
+      setQuizFinished(true);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+      setShowFeedback(!!answers[currentIndex - 1]);
+    }
+  };
+
+  // Calculate score dynamically
+  const score = answers.reduce(
+    (total, ans, idx) => (ans === quizQuestions[idx].correctAnswer ? total + 1 : total),
+    0
+  );
+
+  if (quizFinished) {
+    return (
+      <div className="quiz-app">
+        <div className="quiz-header">
+          <h2 className="quiz-title">Quiz Completed!</h2>
         </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+        <div className="quiz-questions">
+          <p>
+            Your score: {score} out of {quizQuestions.length}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="quiz-app">
+      <div className="quiz-header">
+        <h2 className="quiz-title">
+          {currentIndex + 1}. {currentQuestion.question}
+        </h2>
+      </div>
+
+      <div className="quiz-questions">
+        <div className="quiz-options">
+          {currentQuestion.options.map((option, idx) => {
+            let className = "quiz-option";
+            if (answers[currentIndex]) {
+              if (option === currentQuestion.correctAnswer) className += " correct";
+              else if (option === answers[currentIndex]) className += " wrong";
+            }
+
+            return (
+              <button
+                key={idx}
+                className={className}
+                onClick={() => handleOptionClick(option)}
+                disabled={answers[currentIndex]}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+
+        {answers[currentIndex] && (
+          <p
+            style={{
+              color: answers[currentIndex] === currentQuestion.correctAnswer ? "green" : "red",
+            }}
+          >
+            {answers[currentIndex] === currentQuestion.correctAnswer
+              ? "Correct! 🎉"
+              : `Wrong! Correct answer: ${currentQuestion.correctAnswer}`}
+          </p>
+        )}
+      </div>
+
+      <div className="quiz-footer">
+        <button
+          className="quiz-button"
+          onClick={handlePrevious}
+          disabled={currentIndex === 0}
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+          Previous
+        </button>
+        <p>
+          {currentIndex + 1} out of {quizQuestions.length}
+        </p>
+        <button className="quiz-button" onClick={handleNext}>
+          {currentIndex === quizQuestions.length - 1 ? "Finish" : "Next"}
+        </button>
+      </div>
     </div>
   );
 }
